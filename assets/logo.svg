@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" role="img" aria-label="Cosmic Portal Logo">
+  <defs>
+    <!-- Dark charcoal hexagon fill with subtle top light -->
+    <linearGradient id="hexBg" x1="60" y1="6" x2="60" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#222224" />
+      <stop offset="55%" stop-color="#19191b" />
+      <stop offset="100%" stop-color="#141416" />
+    </linearGradient>
+
+    <!-- Subtle metallic hairline rim so logo pops cleanly on obsidian backgrounds -->
+    <linearGradient id="hexRim" x1="60" y1="6" x2="60" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.06" />
+    </linearGradient>
+
+    <!-- Vertical pillar fade (brighter top dissolving into dark hexagon base) -->
+    <linearGradient id="legFadeLeft" x1="35" y1="36" x2="35" y2="85" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a8a8ac" />
+      <stop offset="32%" stop-color="#848488" stop-opacity="0.92" />
+      <stop offset="68%" stop-color="#3c3c40" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#19191b" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="legFadeRight" x1="85" y1="36" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a8a8ac" />
+      <stop offset="32%" stop-color="#848488" stop-opacity="0.92" />
+      <stop offset="68%" stop-color="#3c3c40" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#19191b" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Top V-ribbon luminous silver-to-white gradients -->
+    <linearGradient id="armLeft" x1="29" y1="40" x2="60" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9e9ea2" />
+      <stop offset="45%" stop-color="#d2d2d6" />
+      <stop offset="100%" stop-color="#ffffff" />
+    </linearGradient>
+
+    <linearGradient id="armRight" x1="91" y1="40" x2="60" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9e9ea2" />
+      <stop offset="45%" stop-color="#d2d2d6" />
+      <stop offset="100%" stop-color="#ffffff" />
+    </linearGradient>
+
+    <!-- Soft ambient shadow beneath V-fold -->
+    <radialGradient id="foldGlow" cx="60" cy="60" r="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+
+    <clipPath id="hexClip">
+      <path d="M51.5 11.2 C56.8 8.2 63.2 8.2 68.5 11.2 L99.4 29 C104.7 32 108 37.6 108 43.8 L108 76.2 C108 82.4 104.7 88 99.4 91 L68.5 108.8 C63.2 111.8 56.8 111.8 51.5 108.8 L20.6 91 C15.3 88 12 82.4 12 76.2 L12 43.8 C12 37.6 15.3 32 20.6 29 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Rounded Vertical Hexagon Container -->
+  <path
+    d="M51.5 11.2 C56.8 8.2 63.2 8.2 68.5 11.2 L99.4 29 C104.7 32 108 37.6 108 43.8 L108 76.2 C108 82.4 104.7 88 99.4 91 L68.5 108.8 C63.2 111.8 56.8 111.8 51.5 108.8 L20.6 91 C15.3 88 12 82.4 12 76.2 L12 43.8 C12 37.6 15.3 32 20.6 29 Z"
+    fill="url(#hexBg)"
+    stroke="url(#hexRim)"
+    stroke-width="2"
+  />
+
+  <!-- Inner Sculpted "M" Mark -->
+  <g clip-path="url(#hexClip)">
+    <!-- Subtle inner depth glow behind V apex -->
+    <circle cx="60" cy="60" r="22" fill="url(#foldGlow)" />
+
+    <!-- Fading vertical side pillars -->
+    <rect x="27.5" y="34" width="14.5" height="51" rx="7.25" fill="url(#legFadeLeft)" />
+    <rect x="78" y="34" width="14.5" height="51" rx="7.25" fill="url(#legFadeRight)" />
+
+    <!-- Folded diagonal ribbon arms meeting bright white center -->
+    <path
+      d="M34.75 41.2 L60 58.6"
+      stroke="url(#armLeft)"
+      stroke-width="14.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M85.25 41.2 L60 58.6"
+      stroke="url(#armRight)"
+      stroke-width="14.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Crisp luminous center highlight dot blended into the valley -->
+    <path
+      d="M52 53.2 L60 58.6 L68 53.2"
+      stroke="#ffffff"
+      stroke-width="11"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-opacity="0.72"
+    />
+  </g>
+</svg>
