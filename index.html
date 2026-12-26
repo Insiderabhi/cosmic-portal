@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090807" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cosmic Portal" />
+  <meta name="description" content="Pure, minimal mobile-first universe wallpaper app featuring high-resolution imagery and live looping visuals across the cosmos." />
+  <title>Cosmic Portal — Universe Wallpapers</title>
+
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="apple-touch-icon" href="./assets/logo.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://d2ol7oe51mr4n9.cloudfront.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@600;700&family=Inter:wght@100;200;300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app" data-phase="preloader" data-preview="false">
+
+    <!-- Ambient Starfield Canvas (instant obsidian fallback while high-res media buffers) -->
+    <canvas id="starfield" class="starfield-canvas" aria-hidden="true"></canvas>
+
+    <!-- Primary Full-Screen Background Wallpaper Stage -->
+    <div id="bg-stage" class="bg-stage" aria-hidden="true">
+      <div class="bg-layer is-active" id="bg-layer-a">
+        <video class="media-el bg-media" id="bg-video-a" muted playsinline loop preload="auto" disableremoteplayback></video>
+        <img class="media-el bg-media" id="bg-img-a" alt="" decoding="async" />
+      </div>
+      <div class="bg-layer" id="bg-layer-b">
+        <video class="media-el bg-media" id="bg-video-b" muted playsinline loop preload="auto" disableremoteplayback></video>
+        <img class="media-el bg-media" id="bg-img-b" alt="" decoding="async" />
+      </div>
+      <div class="bg-vignette"></div>
+      <div class="bg-scrim"></div>
+    </div>
+
+    <!-- Portal Jump Fullscreen Transition Stage (GPU clip-path expansion) -->
+    <div id="transition-stage" class="transition-stage" aria-hidden="true">
+      <video class="media-el transition-media" id="transition-video" muted playsinline preload="auto" disableremoteplayback></video>
+      <img class="media-el transition-media" id="transition-img" alt="" decoding="async" />
+      <div class="transition-scrim"></div>
+    </div>
+
+    <!-- Buffering Indicator -->
+    <div id="orbit-loader" class="orbit-loader" role="status" aria-live="polite">
+      <span class="orbit-dot" aria-hidden="true"></span>
+      <span class="orbit-text">Preparing orbit&hellip;</span>
+    </div>
+
+    <!-- Main Interactive HUD Chrome -->
+    <main id="hud" class="hud" aria-label="Cosmic Portal Wallpaper Explorer">
+
+      <!-- Minimal Top Bar -->
+      <header class="top-bar hud-chrome">
+        <button id="brand-home-btn" class="brand-slot" type="button" aria-label="Cosmic Portal Home">
+          <img
+            id="header-logo"
+            class="brand-logo"
+            src="./assets/logo.svg"
+            alt="Cosmic Portal"
+            width="36"
+            height="36"
+          />
+          <svg id="header-logo-fallback" class="brand-logo brand-logo-fallback" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <circle cx="20" cy="20" r="14.5" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.9"/>
+            <ellipse cx="20" cy="20" rx="18.5" ry="6.2" transform="rotate(-24 20 20)" stroke="currentColor" stroke-width="1.35" stroke-opacity="0.72"/>
+            <circle cx="20" cy="20" r="3.4" fill="currentColor"/>
+          </svg>
+        </button>
+
+        <div class="top-controls">
+          <nav class="sector-pill glass-pill" aria-label="Cosmic sector filter">
+            <button class="sector-btn" type="button" data-sector="Solar System">Solar System</button>
+            <button class="sector-btn" type="button" data-sector="Nebulae">Nebulae</button>
+            <button class="sector-btn" type="button" data-sector="Galaxies">Galaxies</button>
+            <button class="sector-btn is-active" type="button" data-sector="All">All</button>
+          </nav>
+
+          <button id="grid-toggle-btn" class="grid-btn glass-pill" type="button" aria-label="Explore all wallpapers" aria-expanded="false" aria-controls="grid-sheet">
+            <svg viewBox="0 0 20 20" fill="none" width="16" height="16" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="6" height="6" rx="1.6" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="11.5" y="2.5" width="6" height="6" rx="1.6" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="2.5" y="11.5" width="6" height="6" rx="1.6" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="11.5" y="11.5" width="6" height="6" rx="1.6" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Centerpiece: The Portal Window -->
+      <section class="portal-zone" aria-label="Next cosmic region portal">
+        <div class="portal-caption hud-chrome" id="portal-caption">
+          <span class="portal-caption-prefix">Next:</span>
+          <span class="portal-caption-index" id="next-index">[02]</span>
+          <span class="portal-caption-title" id="next-title">Earth</span>
+        </div>
+
+        <div class="portal-stage" id="portal-stage">
+          <button
+            id="portal-window"
+            class="portal-window"
+            type="button"
+            aria-label="Jump to next wallpaper"
+          >
+            <span class="portal-mask" id="portal-mask">
+              <span class="portal-parallax-plane" id="portal-parallax-plane">
+                <video class="media-el portal-media" id="portal-video" muted playsinline loop preload="auto" disableremoteplayback></video>
+                <img class="media-el portal-media" id="portal-img" alt="" decoding="async" />
+              </span>
+              <span class="portal-sheen" id="portal-sheen" aria-hidden="true"></span>
+              <span class="portal-rim" aria-hidden="true"></span>
+              <span class="portal-type-badge" id="portal-type-badge" aria-hidden="true">
+                <span class="live-dot"></span>LIVE
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div class="portal-hint hud-chrome" id="portal-hint" aria-hidden="true">
+          <span>Tap portal</span>
+          <span class="hint-sep">&middot;</span>
+          <span>Swipe &larr;&rarr;</span>
+        </div>
+      </section>
+
+      <!-- Bottom Cosmic Info & Floating Action Pill -->
+      <footer class="bottom-area hud-chrome">
+        <div class="meta-block">
+          <div class="title-row">
+            <h1 id="region-title" class="region-title">MARS</h1>
+            <div class="region-index-wrap">
+              <span id="region-index" class="region-index">[01]</span>
+              <span id="region-badge" class="region-badge">LIVE</span>
+            </div>
+          </div>
+
+          <div class="specs-list" id="specs-list" aria-label="Cosmic specifications">
+            <div class="spec-row">
+              <span class="spec-label" id="spec-label-0">Distance</span>
+              <span class="spec-value" id="spec-value-0">225M km</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-label" id="spec-label-1">Orbital Year</span>
+              <span class="spec-value" id="spec-value-1">687 Earth Days</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-label" id="spec-label-2">Atmosphere</span>
+              <span class="spec-value" id="spec-value-2">CO&#x2082; &middot; &minus;63&deg;C</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button id="set-wallpaper-btn" class="action-primary" type="button">
+            <svg viewBox="0 0 20 20" fill="none" width="16" height="16" aria-hidden="true">
+              <path d="M10 3v9.2M10 12.2l-3.4-3.4M10 12.2l3.4-3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 14.5v1a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5v-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span>Set Wallpaper</span>
+          </button>
+
+          <button id="preview-toggle-btn" class="action-secondary glass-pill" type="button" aria-pressed="false" aria-label="Preview pure wallpaper">
+            <svg viewBox="0 0 20 20" fill="none" width="16" height="16" aria-hidden="true">
+              <path d="M2.2 10S5.2 4.8 10 4.8 17.8 10 17.8 10 14.8 15.2 10 15.2 2.2 10 2.2 10Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              <circle cx="10" cy="10" r="2.4" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            <span>Preview</span>
+          </button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Preview Mode Exit Hint (fades out gently after entering Preview) -->
+    <div id="preview-exit-pill" class="preview-exit-pill glass-pill" aria-hidden="true">
+      Tap anywhere to show controls
+    </div>
+
+    <!-- Explore / Grid Sheet -->
+    <div id="grid-backdrop" class="sheet-backdrop" hidden></div>
+    <section id="grid-sheet" class="grid-sheet" role="dialog" aria-modal="true" aria-label="Explore universe wallpapers" hidden>
+      <div class="sheet-handle-wrap" id="grid-drag-handle">
+        <div class="sheet-handle"></div>
+      </div>
+
+      <div class="sheet-header">
+        <div class="sheet-title-group">
+          <h2 class="sheet-title">Explore Universe</h2>
+          <span class="sheet-count" id="grid-count">8 Regions</span>
+        </div>
+        <button id="grid-close-btn" class="sheet-close-btn glass-pill" type="button" aria-label="Close explore grid">
+          <svg viewBox="0 0 20 20" fill="none" width="16" height="16" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid-filters" id="grid-filters" role="tablist" aria-label="Filter wallpapers">
+        <button class="filter-chip is-active" type="button" role="tab" aria-selected="true" data-filter="All">All</button>
+        <button class="filter-chip" type="button" role="tab" aria-selected="false" data-filter="Solar System">Solar System</button>
+        <button class="filter-chip" type="button" role="tab" aria-selected="false" data-filter="Nebulae">Nebulae</button>
+        <button class="filter-chip" type="button" role="tab" aria-selected="false" data-filter="Galaxies">Galaxies</button>
+        <button class="filter-chip" type="button" role="tab" aria-selected="false" data-filter="Deep Space">Deep Space</button>
+        <button class="filter-chip" type="button" role="tab" aria-selected="false" data-filter="Live">Live</button>
+        <button class="filter-chip" type="button" role="tab" aria-selected="false" data-filter="Still">Still</button>
+      </div>
+
+      <div class="grid-scroll" id="grid-scroll">
+        <div class="wallpaper-grid" id="wallpaper-grid"></div>
+      </div>
+    </section>
+
+    <!-- Set Wallpaper Quick Action Sheet -->
+    <div id="wallpaper-backdrop" class="sheet-backdrop" hidden></div>
+    <section id="wallpaper-sheet" class="wallpaper-sheet" role="dialog" aria-modal="true" aria-label="Set wallpaper options" hidden>
+      <div class="sheet-handle-wrap">
+        <div class="sheet-handle"></div>
+      </div>
+
+      <div class="wp-sheet-header">
+        <div class="wp-sheet-thumb-wrap">
+          <img id="wp-sheet-thumb" class="wp-sheet-thumb" alt="" />
+        </div>
+        <div class="wp-sheet-meta">
+          <span class="wp-sheet-kicker" id="wp-sheet-kicker">[01] &middot; Solar System &middot; Live</span>
+          <h2 class="wp-sheet-title" id="wp-sheet-title">MARS</h2>
+          <span class="wp-sheet-sub" id="wp-sheet-sub">Full-resolution looping video wallpaper</span>
+        </div>
+        <button id="wp-close-btn" class="sheet-close-btn glass-pill" type="button" aria-label="Close wallpaper sheet">
+          <svg viewBox="0 0 20 20" fill="none" width="16" height="16" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="wp-options">
+        <button class="wp-option-btn" type="button" data-target="home">
+          <span class="wp-option-icon">
+            <svg viewBox="0 0 20 20" fill="none" width="18" height="18" aria-hidden="true">
+              <rect x="5" y="2.2" width="10" height="15.6" rx="2.2" stroke="currentColor" stroke-width="1.5"/>
+              <circle cx="8" cy="7.5" r="0.9" fill="currentColor"/>
+              <circle cx="12" cy="7.5" r="0.9" fill="currentColor"/>
+              <circle cx="8" cy="11" r="0.9" fill="currentColor"/>
+              <circle cx="12" cy="11" r="0.9" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="wp-option-text">
+            <strong>Home Screen</strong>
+            <small>Optimized framing for app icons</small>
+          </span>
+          <span class="wp-option-arrow">&rsaquo;</span>
+        </button>
+
+        <button class="wp-option-btn" type="button" data-target="lock">
+          <span class="wp-option-icon">
+            <svg viewBox="0 0 20 20" fill="none" width="18" height="18" aria-hidden="true">
+              <rect x="5" y="2.2" width="10" height="15.6" rx="2.2" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="8.1" y="9.2" width="3.8" height="3.2" rx="0.8" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M8.9 9.2V8a1.1 1.1 0 1 1 2.2 0v1.2" stroke="currentColor" stroke-width="1.3"/>
+            </svg>
+          </span>
+          <span class="wp-option-text">
+            <strong>Lock Screen</strong>
+            <small id="wp-lock-sub">Supports live loop motion</small>
+          </span>
+          <span class="wp-option-arrow">&rsaquo;</span>
+        </button>
+
+        <button class="wp-option-btn" type="button" data-target="both">
+          <span class="wp-option-icon">
+            <svg viewBox="0 0 20 20" fill="none" width="18" height="18" aria-hidden="true">
+              <rect x="3" y="3.5" width="7.2" height="13" rx="1.8" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="9.8" y="3.5" width="7.2" height="13" rx="1.8" stroke="currentColor" stroke-width="1.5" fill="rgba(255,255,255,0.06)"/>
+            </svg>
+          </span>
+          <span class="wp-option-text">
+            <strong>Both Screens</strong>
+            <small>Seamless Home &amp; Lock transition</small>
+          </span>
+          <span class="wp-option-arrow">&rsaquo;</span>
+        </button>
+
+        <button class="wp-option-btn wp-option-download" type="button" data-target="save">
+          <span class="wp-option-icon">
+            <svg viewBox="0 0 20 20" fill="none" width="18" height="18" aria-hidden="true">
+              <path d="M10 3v9.2M10 12.2l-3.2-3.2M10 12.2l3.2-3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 14.5v1a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5v-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="wp-option-text">
+            <strong id="wp-save-label">Download Live Wallpaper</strong>
+            <small id="wp-save-sub">Save full-resolution file locally</small>
+          </span>
+          <span class="wp-option-arrow">&rsaquo;</span>
+        </button>
+      </div>
+
+      <p class="wp-sheet-note" id="wp-sheet-note">
+        On mobile, this opens your native Save / Share sheet or downloads directly in full resolution.
+      </p>
+    </section>
+
+    <!-- Launch Preloader Overlay (~2.8s) -->
+    <div id="preloader" class="preloader" aria-label="Loading Cosmic Portal">
+      <video
+        id="preloader-video"
+        class="media-el preloader-video"
+        src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/5fc5651c-3b5d-4171-b507-87f7e635d1b4.mp4"
+        muted
+        playsinline
+        autoplay
+        preload="auto"
+        disableremoteplayback
+      ></video>
+      <div class="preloader-scrim" aria-hidden="true"></div>
+
+      <div id="preloader-logo-wrap" class="preloader-logo-wrap">
+        <img
+          id="preloader-logo"
+          class="preloader-logo"
+          src="./assets/logo.svg"
+          alt="Cosmic Portal"
+          width="68"
+          height="68"
+        />
+        <svg id="preloader-logo-fallback" class="preloader-logo preloader-logo-fallback" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <circle cx="20" cy="20" r="14.5" stroke="currentColor" stroke-width="1.35" stroke-opacity="0.95"/>
+          <ellipse cx="20" cy="20" rx="18.5" ry="6.2" transform="rotate(-24 20 20)" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.78"/>
+          <circle cx="20" cy="20" r="3.4" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <div id="preloader-counter-wrap" class="preloader-counter-wrap" aria-live="polite">
+        <span id="preloader-counter" class="preloader-counter">0</span><span class="preloader-percent">%</span>
+      </div>
+    </div>
+
+    <!-- Subtle Toast Feedback -->
+    <div id="toast" class="toast glass-pill" role="status" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
