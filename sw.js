@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'cosmic-portal-shell-v5';
+const SHELL_CACHE = 'cosmic-portal-shell-v6';
 const MEDIA_CACHE = 'cosmic-portal-media-v1';
 
 const SHELL_FILES = [
