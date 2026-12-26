@@ -1,0 +1,18 @@
+{
+  "name": "Cosmic Portal",
+  "short_name": "Cosmic",
+  "description": "Minimal universe wallpaper app with immersive portal transitions.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090807",
+  "theme_color": "#090807",
+  "icons": [
+    {
+      "src": "./assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
