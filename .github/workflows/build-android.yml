@@ -40,12 +40,49 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Configure portrait lock & obsidian theme
+      - name: Install native WallpaperManager plugin & configure portrait obsidian theme
         run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if ! grep -q 'android:screenOrientation' "$MANIFEST"; then
-            sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="portrait"/' "$MANIFEST"
-          fi
+          JAVA_DIR="android/app/src/main/java/com/cosmicportal/app"
+          mkdir -p "$JAVA_DIR"
+          cp native/android/MainActivity.java "$JAVA_DIR/MainActivity.java"
+          cp native/android/WallpaperBridgePlugin.java "$JAVA_DIR/WallpaperBridgePlugin.java"
+          cp native/android/CosmicLiveWallpaperService.java "$JAVA_DIR/CosmicLiveWallpaperService.java"
+
+          mkdir -p android/app/src/main/res/xml
+          cp native/android/live_wallpaper.xml android/app/src/main/res/xml/live_wallpaper.xml
+
+          python3 - << 'PY'
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              xml = f.read()
+
+          if 'android:screenOrientation' not in xml:
+              xml = xml.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="portrait"', 1)
+
+          perms = '''    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+              <uses-permission android:name="android.permission.SET_WALLPAPER_HINTS" />
+              <uses-feature android:name="android.software.live_wallpaper" android:required="false" />'''
+          if 'android.permission.SET_WALLPAPER"' not in xml:
+              xml = xml.replace('</manifest>', perms + '\n</manifest>', 1)
+
+          service = '''        <service
+                  android:name=".CosmicLiveWallpaperService"
+                  android:label="@string/app_name"
+                  android:permission="android.permission.BIND_WALLPAPER"
+                  android:exported="true">
+                  <intent-filter>
+                      <action android:name="android.service.wallpaper.WallpaperService" />
+                  </intent-filter>
+                  <meta-data
+                      android:name="android.service.wallpaper"
+                      android:resource="@xml/live_wallpaper" />
+              </service>'''
+          if '.CosmicLiveWallpaperService' not in xml:
+              xml = xml.replace('</application>', service + '\n    </application>', 1)
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(xml)
+          PY
 
           # Ensure obsidian dark background and transparent edge-to-edge system bars
           STYLES="android/app/src/main/res/values/styles.xml"
