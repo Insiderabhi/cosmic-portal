@@ -1,0 +1,15 @@
+{
+  "appId": "com.cosmicportal.app",
+  "appName": "Cosmic Portal",
+  "webDir": "www",
+  "backgroundColor": "#090807",
+  "android": {
+    "backgroundColor": "#090807",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
