@@ -1005,6 +1005,15 @@ function openWallpaperSheet() {
     wp.type === 'live'
       ? 'Full-resolution looping video wallpaper'
       : 'Ultra-high-resolution vertical still wallpaper';
+  if (getNativeWallpaperBridge()) {
+    dom.wpSheetNote.textContent =
+      wp.type === 'live'
+        ? 'Downloads the looping MP4 and opens Android’s native Live Wallpaper preview.'
+        : 'Applies instantly in one tap using Android WallpaperManager.';
+  } else {
+    dom.wpSheetNote.textContent =
+      'On mobile, this opens your native Save / Share sheet or downloads directly in full resolution.';
+  }
   dom.wpLockSub.textContent =
     wp.type === 'live' ? 'Supports live motion lock screen' : 'Crisp edge-to-edge lock framing';
   dom.wpSaveLabel.textContent =
@@ -1043,6 +1052,24 @@ function closeWallpaperSheet() {
   }, 360);
 }
 
+function getNativeWallpaperBridge() {
+  try {
+    if (window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.WallpaperBridge) {
+      return window.Capacitor.Plugins.WallpaperBridge;
+    }
+  } catch {}
+  return null;
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Could not encode file'));
+    reader.readAsDataURL(blob);
+  });
+}
+
 async function downloadOrShareWallpaper(targetMode) {
   const wp = getWallpaperById(state.currentId);
   const modeLabels = {
@@ -1052,6 +1079,49 @@ async function downloadOrShareWallpaper(targetMode) {
     save: wp.type === 'live' ? 'Live Wallpaper' : 'Photos',
   };
 
+  const nativeBridge = getNativeWallpaperBridge();
+
+  // Native Android APK path (true one-tap WallpaperManager + Live WallpaperService + MediaStore)
+  if (nativeBridge) {
+    try {
+      if (targetMode !== 'save' && wp.type === 'live') {
+        showToast(`Preparing live ${wp.label} wallpaper…`, 3200);
+        await nativeBridge.setLiveWallpaper({ url: wp.fullResMedia, title: wp.label });
+        showToast(`Tap "Set wallpaper" to apply ${wp.label}`, 3000);
+        closeWallpaperSheet();
+        return;
+      }
+
+      showToast(
+        targetMode === 'save'
+          ? `Saving ${wp.label} to Gallery…`
+          : `Applying ${wp.label} to ${modeLabels[targetMode]}…`,
+        2600
+      );
+
+      const response = await fetch(wp.fullResMedia, { mode: 'cors' });
+      if (!response.ok) throw new Error('Fetch failed');
+      const blob = await response.blob();
+      const mime = blob.type || (wp.type === 'live' ? 'video/mp4' : 'image/jpeg');
+      const base64 = await blobToBase64(blob);
+
+      if (targetMode === 'save') {
+        await nativeBridge.saveMedia({ base64, fileName: wp.fileName, mimeType: mime });
+        showToast(`Saved ${wp.label} to Gallery → Cosmic Portal`, 3000);
+      } else {
+        await nativeBridge.setStillWallpaper({ base64, target: targetMode });
+        showToast(`Applied ${wp.label} to ${modeLabels[targetMode]}`, 3000);
+      }
+      closeWallpaperSheet();
+      return;
+    } catch (err) {
+      showToast(`Could not apply natively: ${err?.message || 'try Save to Photos'}`, 3400);
+      closeWallpaperSheet();
+      return;
+    }
+  }
+
+  // Web browser path
   showToast(`Preparing ${wp.label} for ${modeLabels[targetMode] || 'save'}…`, 2200);
 
   try {
